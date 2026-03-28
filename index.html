@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microscopy Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f8fafc;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 1);
+            border-radius: 1rem;
+        }
+
+        .micro-part {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .micro-part:hover {
+            filter: brightness(1.2);
+            stroke: #3b82f6;
+            stroke-width: 2px;
+        }
+
+        .label-text {
+            font-size: 10px;
+            font-weight: 600;
+            fill: #475569;
+            pointer-events: none;
+        }
+
+        .pointer-line {
+            stroke: #94a3b8;
+            stroke-width: 1;
+            fill: none;
+        }
+
+        .interactive-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .feedback-correct { color: #059669; font-weight: 600; }
+        .feedback-wrong { color: #dc2626; font-weight: 600; }
+
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .step-number {
+            @apply flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header & Navigation -->
+    <header class="bg-blue-600 text-white py-8 px-4 text-center">
+        <h1 class="text-4xl font-bold mb-2">Microscopy</h1>
+    </header>
+
+    <nav class="sticky-nav bg-white border-b border-slate-200 py-3 px-4 flex justify-center gap-4 overflow-x-auto">
+        <a href="#objectives" class="text-sm font-semibold hover:text-blue-600 px-2">Objectives</a>
+        <a href="#comparison" class="text-sm font-semibold hover:text-blue-600 px-2">Light vs Electron</a>
+        <a href="#parts" class="text-sm font-semibold hover:text-blue-600 px-2">Microscope Parts</a>
+        <a href="#practical" class="text-sm font-semibold hover:text-blue-600 px-2 text-blue-600">Required Practical</a>
+        <a href="#math" class="text-sm font-semibold hover:text-blue-600 px-2">Magnification Math</a>
+    </nav>
+
+    <main class="max-w-5xl mx-auto p-4 md:p-8 space-y-12">
+
+        <!-- Objectives & Keywords -->
+        <section id="objectives" class="grid md:grid-cols-2 gap-8">
+            <div class="glass-card p-6 shadow-sm border-l-4 border-blue-500">
+                <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Learning Objectives
+                </h2>
+                <ul class="space-y-3 text-slate-600">
+                    <li>• Describe microscope functions and compare types.</li>
+                    <li>• Explain slide preparation and observation.</li>
+                    <li>• Calculate cell magnification correctly.</li>
+                </ul>
+            </div>
+            <div class="glass-card p-6 shadow-sm border-l-4 border-teal-500">
+                <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                    Keywords
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <span class="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-sm font-medium border border-teal-100">Light Microscope</span>
+                    <span class="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-sm font-medium border border-teal-100">Electron Microscope</span>
+                    <span class="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-sm font-medium border border-teal-100">Magnification</span>
+                    <span class="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-sm font-medium border border-teal-100">Resolution</span>
+                    <span class="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-sm font-medium border border-teal-100">Micrometre (μm)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Light vs Electron Microscope -->
+        <section id="comparison" class="glass-card p-8 shadow-md">
+            <h2 class="text-2xl font-bold mb-6 text-center">Light vs Electron Microscope</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="p-4 border-b">Feature</th>
+                            <th class="p-4 border-b text-blue-600">Light Microscope</th>
+                            <th class="p-4 border-b text-indigo-600">Electron Microscope</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        <tr>
+                            <td class="p-4 border-b font-semibold">Observation Tool</td>
+                            <td class="p-4 border-b">Waves of light</td>
+                            <td class="p-4 border-b">Beams of electrons</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border-b font-semibold">Cost & Size</td>
+                            <td class="p-4 border-b">Affordable & Portable</td>
+                            <td class="p-4 border-b">Expensive & Bulky</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border-b font-semibold">Specimens</td>
+                            <td class="p-4 border-b">Live and dead cells (In color)</td>
+                            <td class="p-4 border-b">Dead cells only (Black & White)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border-b font-semibold">Resolution</td>
+                            <td class="p-4 border-b">Relatively Low</td>
+                            <td class="p-4 border-b">High Resolution</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border-b font-semibold">Magnification</td>
+                            <td class="p-4 border-b">Up to ~x1,000</td>
+                            <td class="p-4 border-b">Up to ~x1,000,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Parts of a Microscope -->
+        <section id="parts" class="glass-card p-8 shadow-md">
+            <h2 class="text-2xl font-bold mb-2 text-center">Anatomy of a Light Microscope</h2>
+            <p class="text-center text-slate-500 mb-8">Hover or click parts of the diagram to explore their functions.</p>
+            
+            <div class="grid lg:grid-cols-5 gap-8 items-start">
+                <div class="lg:col-span-3 flex justify-center">
+                    <svg viewBox="0 0 450 550" class="w-full max-w-lg h-auto drop-shadow-2xl bg-white rounded-xl p-4 border border-slate-100">
+                        <defs>
+                            <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#94a3b8;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#cbd5e1;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#94a3b8;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <g id="labels">
+                            <path class="pointer-line" d="M190 70 L110 50" /><text class="label-text" x="50" y="50">EYEPIECE</text>
+                            <path class="pointer-line" d="M280 250 L350 200" /><text class="label-text" x="355" y="200">ARM</text>
+                            <path class="pointer-line" d="M185 270 L100 250" /><text class="label-text" x="30" y="250">OBJECTIVES</text>
+                            <path class="pointer-line" d="M270 335 L350 335" /><text class="label-text" x="355" y="340">STAGE</text>
+                            <path class="pointer-line" d="M255 400 L350 420" /><text class="label-text" x="355" y="425">COARSE FOCUS</text>
+                            <path class="pointer-line" d="M255 440 L350 470" /><text class="label-text" x="355" y="475">FINE FOCUS</text>
+                            <path class="pointer-line" d="M250 500 L350 530" /><text class="label-text" x="355" y="535">BASE</text>
+                            <path class="pointer-line" d="M210 470 L110 520" /><text class="label-text" x="30" y="525">ILLUMINATOR</text>
+                            <path class="pointer-line" d="M210 365 L110 400" /><text class="label-text" x="30" y="405">DIAPHRAGM</text>
+                        </g>
+                        <path id="part-base" onclick="showPart('Base', 'The heavy bottom part that supports the entire weight of the microscope.')" class="micro-part" d="M130 480 L310 480 L330 520 L110 520 Z" fill="#334155" />
+                        <path id="part-arm" onclick="showPart('Arm', 'The curved portion used to carry the microscope and connect the base to the head.')" class="micro-part" d="M280 480 C 320 400, 320 200, 210 160 L210 190 C 280 220, 280 380, 260 480 Z" fill="#475569" />
+                        <rect id="part-light" onclick="showPart('Illuminator', 'Produces the light that shines up through the slide.')" class="micro-part" x="185" y="455" width="50" height="25" rx="5" fill="#1e293b" />
+                        <circle cx="210" cy="455" r="15" fill="#fef08a" opacity="0.6" />
+                        <rect id="part-diaphragm" onclick="showPart('Diaphragm', 'A rotating disk under the stage that controls the intensity and size of the cone of light.')" class="micro-part" x="180" y="350" width="60" height="20" fill="#1e293b" />
+                        <rect id="part-stage" onclick="showPart('Stage', 'The flat platform where slides are placed for observation.')" class="micro-part" x="130" y="330" width="160" height="12" fill="#0f172a" />
+                        <rect x="160" y="325" width="30" height="5" fill="#94a3b8" />
+                        <rect x="230" y="325" width="30" height="5" fill="#94a3b8" />
+                        <circle id="part-coarse" onclick="showPart('Coarse Focus', 'The larger knob used for bringing the specimen into general focus.')" class="micro-part" cx="280" cy="410" r="22" fill="#1e293b" />
+                        <circle id="part-fine" onclick="showPart('Fine Focus', 'The smaller knob used for sharp, detailed focusing.')" class="micro-part" cx="280" cy="450" r="12" fill="#334155" />
+                        <g transform="rotate(-25 210 180)">
+                            <rect x="195" y="80" width="30" height="120" fill="url(#metal)" />
+                            <rect id="part-eyepiece" onclick="showPart('Eyepiece', 'The lens you look through, usually magnifying the image by x10.')" class="micro-part" x="190" y="40" width="40" height="40" fill="#1e293b" />
+                            <circle cx="210" cy="200" r="35" fill="#475569" />
+                            <rect id="part-obj1" onclick="showPart('Objectives', 'Primary lenses that provide various magnifications (usually x4, x10, x40).')" class="micro-part" x="180" y="215" width="20" height="45" fill="#94a3b8" />
+                            <rect id="part-obj2" onclick="showPart('Objectives', 'Primary lenses that provide various magnifications (usually x4, x10, x40).')" class="micro-part" x="210" y="225" width="25" height="55" fill="#cbd5e1" />
+                            <rect id="part-obj3" onclick="showPart('Objectives', 'Primary lenses that provide various magnifications (usually x4, x10, x40).')" class="micro-part" x="160" y="210" width="15" height="35" fill="#64748b" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="grid grid-cols-1 gap-2" id="parts-info">
+                        <button onclick="showPart('Eyepiece', 'Where the magnified specimen is viewed. Usually contains a x10 lens.')" class="p-3 text-left text-sm border rounded hover:bg-blue-50 transition font-semibold text-slate-700">Eyepiece</button>
+                        <button onclick="showPart('Objectives', 'Lenses used to magnify the image further (e.g., x4, x10, x40).')" class="p-3 text-left text-sm border rounded hover:bg-blue-50 transition font-semibold text-slate-700">Objectives</button>
+                        <button onclick="showPart('Coarse Focus', 'Moves the stage up and down significantly to bring the specimen into view.')" class="p-3 text-left text-sm border rounded hover:bg-blue-50 transition font-semibold text-slate-700">Coarse Focus Knob</button>
+                        <button onclick="showPart('Fine Focus', 'Used for small adjustments to bring the image into sharp, crisp focus.')" class="p-3 text-left text-sm border rounded hover:bg-blue-50 transition font-semibold text-slate-700">Fine Focus Knob</button>
+                        <button onclick="showPart('Stage', 'The flat platform where you place your slide for observation.')" class="p-3 text-left text-sm border rounded hover:bg-blue-50 transition font-semibold text-slate-700">Stage</button>
+                        <button onclick="showPart('Diaphragm', 'Controls the amount of light that shines through the specimen.')" class="p-3 text-left text-sm border rounded hover:bg-blue-50 transition font-semibold text-slate-700">Diaphragm</button>
+                    </div>
+                    <div id="part-display" class="p-6 bg-blue-600 text-white rounded-xl shadow-lg transition-all transform scale-100 hidden">
+                        <h3 id="part-title" class="text-xl font-bold mb-2 border-b border-blue-400 pb-2"></h3>
+                        <p id="part-desc" class="text-blue-50"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Required Practical Section -->
+        <section id="practical" class="space-y-12">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-slate-900 mb-2">Required Practical: Preparing and Observing a Slide</h2>
+                <p class="text-slate-500">Master the technique of onion tissue observation.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Step 1: Preparing -->
+                <div class="glass-card p-8 shadow-md border-t-4 border-blue-600">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                        <span class="step-number">1</span> Preparing an Onion tissue slide
+                    </h3>
+                    <ul class="space-y-6">
+                        <li class="flex gap-4">
+                            <div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-700">Using <b>tweezers</b>, peel off a layer of onion tissue and lay it flat on a glass slide.</p>
+                        </li>
+                        <li class="flex gap-4">
+                            <div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-700">Add a drop of <b>iodine</b> to the tissue to stain the organelles and make them visible.</p>
+                        </li>
+                        <li class="flex gap-4">
+                            <div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 flex-shrink-0"></div>
+                            <p class="text-slate-700">Gently lower a <b>cover slip</b> onto the tissue making sure no <b>air bubbles</b> are trapped.</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Step 2: Observing -->
+                <div class="glass-card p-8 shadow-md border-t-4 border-indigo-600">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                        <span class="step-number">2</span> Observing a Slide under a Microscope
+                    </h3>
+                    <ul class="space-y-4 text-sm">
+                        <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                            <b>Step 1:</b> Place the slide on the stage and hold it in place with the <b>stage clips</b>.
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                            <b>Step 2:</b> Turn on the <b>light source</b> to illuminate the specimen.
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                            <b>Step 3:</b> Move the stage as close as possible to the objective lens and position the objective lens with the <b>lowest magnification</b>.
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                            <b>Step 4:</b> Looking through the eyepiece, turn the <b>coarse focusing knob</b> to move the stage <b>down</b> until the image is in focus.
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                            <b>Step 5:</b> Turn the <b>fine focusing knob</b> for small adjustments to bring the image into sharp focus.
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded border border-slate-100">
+                            <b>Step 6:</b> Use an objective with a <b>higher magnification</b> to increase the size of the image.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practical Progress Check -->
+            <div class="glass-card p-8 shadow-lg border-l-4 border-blue-500">
+                <h3 class="text-2xl font-bold mb-8">Progress Check: Required Practical</h3>
+                <div class="space-y-8">
+                    <!-- Q1 -->
+                    <div class="space-y-3">
+                        <label class="font-bold text-slate-800">1. Compare the resolution and magnification of a light and an electron microscope.</label>
+                        <textarea id="pract-q1" class="w-full border rounded-lg p-3 min-h-[100px] interactive-input" placeholder="Think about which is higher/lower..."></textarea>
+                        <div class="flex items-center gap-4">
+                            <button onclick="markDescription('pract-q1', ['light', 'lower', 'electron', 'higher'], 'q1-feed')" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition">Check Answer</button>
+                            <div id="q1-feed" class="text-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="space-y-3">
+                        <label class="font-bold text-slate-800">2. Why is a drop of iodine added to the onion tissue to be observed under a microscope?</label>
+                        <input id="pract-q2" type="text" class="w-full border rounded-lg p-3 interactive-input" placeholder="Your answer...">
+                        <div class="flex items-center gap-4">
+                            <button onclick="markDescription('pract-q2', ['stain', 'see', 'organelles', 'visible'], 'q2-feed')" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition">Check Answer</button>
+                            <div id="q2-feed" class="text-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="space-y-3">
+                        <label class="font-bold text-slate-800">3. Why should a stage only be moved down when observing a specimen under a microscope?</label>
+                        <input id="pract-q3" type="text" class="w-full border rounded-lg p-3 interactive-input" placeholder="Your answer...">
+                        <div class="flex items-center gap-4">
+                            <button onclick="markDescription('pract-q3', ['damage', 'lens', 'slide', 'break'], 'q3-feed')" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition">Check Answer</button>
+                            <div id="q3-feed" class="text-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="space-y-3">
+                        <label class="font-bold text-slate-800">4. Explain how to measure the actual size of a cell observed under a microscope.</label>
+                        <input id="pract-q4" type="text" class="w-full border rounded-lg p-3 interactive-input" placeholder="Your answer...">
+                        <div class="flex items-center gap-4">
+                            <button onclick="markDescription('pract-q4', ['image size', 'magnification', 'divided', '/'], 'q4-feed')" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition">Check Answer</button>
+                            <div id="q4-feed" class="text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Magnification Calculation Table (Slide 8) -->
+        <section class="glass-card p-8 shadow-md">
+            <h2 class="text-2xl font-bold mb-6 text-center">Progress Check: Magnification Table</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-center border">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="p-3 border">#</th>
+                            <th class="p-3 border">Eyepiece Magnification</th>
+                            <th class="p-3 border">Objective Magnification</th>
+                            <th class="p-3 border">Total Magnification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="p-2 border">a</td><td class="p-2 border">10x</td><td class="p-2 border">x40</td><td class="p-2 border"><input type="number" onchange="checkTable(this, 400)" class="border rounded p-1 w-20 text-center"></td></tr>
+                        <tr><td class="p-2 border">b</td><td class="p-2 border">10x</td><td class="p-2 border">x20</td><td class="p-2 border"><input type="number" onchange="checkTable(this, 200)" class="border rounded p-1 w-20 text-center"></td></tr>
+                        <tr><td class="p-2 border">c</td><td class="p-2 border">x5</td><td class="p-2 border"><input type="number" onchange="checkTable(this, 40)" class="border rounded p-1 w-20 text-center"></td><td class="p-2 border">x200</td></tr>
+                        <tr><td class="p-2 border">d</td><td class="p-2 border">5x</td><td class="p-2 border"><input type="number" onchange="checkTable(this, 120)" class="border rounded p-1 w-20 text-center"></td><td class="p-2 border">x600</td></tr>
+                        <tr><td class="p-2 border">e</td><td class="p-2 border">x100</td><td class="p-2 border">x1000</td><td class="p-2 border"><input type="number" onchange="checkTable(this, 100000)" class="border rounded p-1 w-20 text-center"></td></tr>
+                        <tr><td class="p-2 border">f</td><td class="p-2 border">x50</td><td class="p-2 border">x400</td><td class="p-2 border"><input type="number" onchange="checkTable(this, 20000)" class="border rounded p-1 w-20 text-center"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-xs text-slate-400 mt-2 text-center">Enter the missing numbers to check your answers automatically.</p>
+        </section>
+
+        <!-- Unit Conversions Drill (Slide 9) -->
+        <section id="math" class="space-y-8">
+            <h2 class="text-2xl font-bold text-center">Unit Conversion Drill</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="glass-card p-6 shadow-md border-l-4 border-amber-500">
+                    <h3 class="font-bold mb-4">μm to Other Units</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm w-32">5,000,000μm =</span>
+                            <input type="number" onchange="checkTable(this, 5)" class="border p-2 rounded w-20 text-center">
+                            <span class="text-sm">m</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm w-32">40,000μm =</span>
+                            <input type="number" onchange="checkTable(this, 4)" class="border p-2 rounded w-20 text-center">
+                            <span class="text-sm">cm</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm w-32">2,500μm =</span>
+                            <input type="number" onchange="checkTable(this, 2.5)" step="0.1" class="border p-2 rounded w-20 text-center">
+                            <span class="text-sm">mm</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 shadow-md border-l-4 border-blue-500">
+                    <h3 class="font-bold mb-4">Other Units to μm</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm w-32">60mm =</span>
+                            <input type="number" onchange="checkTable(this, 60000)" class="border p-2 rounded w-32 text-center">
+                            <span class="text-sm">μm</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm w-32">3cm =</span>
+                            <input type="number" onchange="checkTable(this, 30000)" class="border p-2 rounded w-32 text-center">
+                            <span class="text-sm">μm</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm w-32">0.07m =</span>
+                            <input type="number" onchange="checkTable(this, 70000)" class="border p-2 rounded w-32 text-center">
+                            <span class="text-sm">μm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formula Triangles -->
+        <section class="glass-card p-8 shadow-md border-t-4 border-indigo-500">
+            <h2 class="text-2xl font-bold mb-6 text-center">Formula Triangles</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Total Magnification Triangle -->
+                <div class="flex flex-col items-center">
+                    <h3 class="font-bold mb-4 text-indigo-700">Microscope Magnification</h3>
+                    <svg viewBox="0 0 100 80" class="w-48 drop-shadow-md">
+                        <path d="M50 5 L95 75 L5 75 Z" fill="white" stroke="#4f46e5" stroke-width="2" />
+                        <line x1="25" y1="40" x2="75" y2="40" stroke="#4f46e5" stroke-width="2" />
+                        <line x1="50" y1="40" x2="50" y2="75" stroke="#4f46e5" stroke-width="2" />
+                        <text x="50" y="32" text-anchor="middle" font-size="7" font-weight="bold" fill="#1e1b4b">TOTAL MAGNIF.</text>
+                        <text x="28" y="60" text-anchor="middle" font-size="6" fill="#1e1b4b">EYEPIECE</text>
+                        <text x="72" y="60" text-anchor="middle" font-size="6" fill="#1e1b4b">OBJECTIVE</text>
+                    </svg>
+                    <p class="mt-4 text-xs text-slate-500 font-mono">Total = Eyepiece × Objective</p>
+                </div>
+                <!-- IAM Triangle -->
+                <div class="flex flex-col items-center">
+                    <h3 class="font-bold mb-4 text-teal-700">The I.A.M. Triangle</h3>
+                    <svg viewBox="0 0 100 80" class="w-48 drop-shadow-md">
+                        <path d="M50 5 L95 75 L5 75 Z" fill="white" stroke="#0d9488" stroke-width="2" />
+                        <line x1="25" y1="40" x2="75" y2="40" stroke="#0d9488" stroke-width="2" />
+                        <line x1="50" y1="40" x2="50" y2="75" stroke="#0d9488" stroke-width="2" />
+                        <text x="50" y="32" text-anchor="middle" font-size="8" font-weight="bold" fill="#134e4a">IMAGE SIZE</text>
+                        <text x="28" y="60" text-anchor="middle" font-size="8" fill="#134e4a">ACTUAL</text>
+                        <text x="72" y="60" text-anchor="middle" font-size="8" fill="#134e4a">MAGNIF.</text>
+                    </svg>
+                    <p class="mt-4 text-xs text-slate-500 font-mono">I = A × M</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Magnification Word Problems (Slide 10) -->
+        <section class="glass-card p-8 shadow-md">
+            <h2 class="text-2xl font-bold mb-6 text-center">Magnification Practice (IAM)</h2>
+            <div class="grid gap-6">
+                <div class="p-4 border rounded bg-slate-50 space-y-2">
+                    <p class="text-sm">1. A palisade cell (10μm) viewed under a microscope is 5cm. Calculate magnification.</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm">x</span>
+                        <input type="number" onchange="checkTable(this, 5000)" class="border p-2 rounded w-full" placeholder="Enter number">
+                    </div>
+                </div>
+                <div class="p-4 border rounded bg-slate-50 space-y-2">
+                    <p class="text-sm">2. A red blood cell (30μm) viewed under a microscope is 6mm. Calculate magnification.</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm">x</span>
+                        <input type="number" onchange="checkTable(this, 200)" class="border p-2 rounded w-full" placeholder="Enter number">
+                    </div>
+                </div>
+                <div class="p-4 border rounded bg-slate-50 space-y-2">
+                    <p class="text-sm">3. What is image size (mm) of muscle cell (20μm) viewed at x600?</p>
+                    <div class="flex items-center gap-2">
+                        <input type="number" onchange="checkTable(this, 12)" class="border p-2 rounded w-full" placeholder="Enter mm">
+                        <span class="text-sm">mm</span>
+                    </div>
+                </div>
+                <div class="p-4 border rounded bg-slate-50 space-y-2">
+                    <p class="text-sm">4. What is image size (mm) of epithelial cell (4μm) viewed at x200?</p>
+                    <div class="flex items-center gap-2">
+                        <input type="number" onchange="checkTable(this, 0.8)" step="0.1" class="border p-2 rounded w-full" placeholder="Enter mm">
+                        <span class="text-sm">mm</span>
+                    </div>
+                </div>
+                <div class="p-4 border rounded bg-slate-50 space-y-2">
+                    <p class="text-sm">5. Actual size (μm) of a virus cell (image 20mm) at x400?</p>
+                    <div class="flex items-center gap-2">
+                        <input type="number" onchange="checkTable(this, 50)" class="border p-2 rounded w-full" placeholder="Enter μm">
+                        <span class="text-sm">μm</span>
+                    </div>
+                </div>
+                <div class="p-4 border rounded bg-slate-50 space-y-2">
+                    <p class="text-sm">6. Actual size (μm) of a bacteria cell (image 40mm) at x2500?</p>
+                    <div class="flex items-center gap-2">
+                        <input type="number" onchange="checkTable(this, 16)" class="border p-2 rounded w-full" placeholder="Enter μm">
+                        <span class="text-sm">μm</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-8">
+                <button onclick="resetMath()" class="bg-slate-200 text-slate-700 px-6 py-2 rounded-full font-bold hover:bg-slate-300 transition">Reset All Answers</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 px-4 text-center mt-20">
+        <p>© 2026 Microscopy Interactive Module.</p>
+    </footer>
+
+    <script>
+        // Reveal Info logic
+        function showPart(title, desc) {
+            const display = document.getElementById('part-display');
+            document.getElementById('part-title').innerText = title;
+            document.getElementById('part-desc').innerText = desc;
+            display.classList.remove('hidden');
+            display.style.transform = 'scale(1.05)';
+            setTimeout(() => { display.style.transform = 'scale(1)'; }, 200);
+        }
+
+        // Automatic Marking for inputs
+        function checkTable(el, correct) {
+            const val = parseFloat(el.value);
+            if(val === correct) {
+                el.style.backgroundColor = '#f0fdf4';
+                el.style.borderColor = '#10b981';
+                el.classList.add('text-green-700', 'font-bold');
+            } else {
+                el.style.backgroundColor = '#fef2f2';
+                el.style.borderColor = '#ef4444';
+                el.classList.add('text-red-700', 'font-bold');
+            }
+        }
+
+        // Marking Descriptive Practical Questions
+        function markDescription(id, keywords, feedbackId) {
+            const val = document.getElementById(id).value.toLowerCase();
+            const feedback = document.getElementById(feedbackId);
+            let score = 0;
+            keywords.forEach(word => {
+                if(val.includes(word)) score++;
+            });
+
+            if(score >= keywords.length / 2 && val.length > 5) {
+                feedback.innerHTML = '<span class="feedback-correct">✓ Great answer! You used key terms correctly.</span>';
+            } else {
+                feedback.innerHTML = '<span class="feedback-wrong">✗ Your answer is incomplete. Try to include keywords.</span>';
+            }
+        }
+
+        function resetMath() {
+            document.querySelectorAll('input, textarea').forEach(i => {
+                i.value = '';
+                i.style.backgroundColor = '';
+                i.style.borderColor = '';
+                i.className = i.className.replace('text-green-700', '').replace('text-red-700', '').replace('font-bold', '');
+            });
+            document.querySelectorAll('[id$="-feed"]').forEach(f => f.innerHTML = '');
+        }
+    </script>
+</body>
+</html>
